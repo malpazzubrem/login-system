@@ -1,17 +1,15 @@
-import os
-from flask import Flask,request,redirect,render_template
+from flask import Flask, render_template,request,session
 from flask_session import Session
-from extensions import db, bcrypt, limiter
-from routes.login import login_Bp
+from getpass import getpass
+from flask import redirect
+import os
+global user
 from models import Profile
-import getpass
+from extensions import bcrypt,db
+from routes.main import main_bp
 
 app = Flask(__name__)
 
-db.init_app(app)
-bcrypt.init_app(app)
-limiter.init_app(app)
-session = Session(app)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///site.db"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False #configuring base
@@ -20,7 +18,9 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem" #configuring session
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", os.urandom(32))
 
-app.register_blueprint(login_Bp)
+Session(app)
+db.init_app(app)
+
 @app.cli.command("create-admin")
 def create_admin():
     username = input("write admin username: ")
@@ -60,10 +60,39 @@ def list_admins():
     for i in data:
         print(i.username)
 
+app.register_blueprint(main_bp)
 
-@app.route("/",methods=["GET","POST"])
-def main_page():
-    return render_template("mainpage.html")
+@app.route("/login",methods=["GET","POST"])
+def login():
+    if request.method=="POST":
+        username=request.form["username"]
+        password=request.form["password"] #getting userdata
+    
+        if username != '' and password != '':
+            user = Profile.query.filter_by(username=username).first() #getting base data
+
+            if user == None:
+                print("wrong username")
+                return render_template("log_in.html",error="Wrong username or password")
+
+            user_1 = bcrypt.check_password_hash(user.password, password) #checking passwords
+
+            if user_1 and user.is_admin:
+                session["user_id"] = user.id
+                session["is_admin"] = user.is_admin
+                print("admin login")
+                return redirect('/admin')
+
+            elif user_1:
+                print('login successful')
+                session["user_id"] = user.id
+                return redirect(f"/user/{user.id}")
+            
+            else:
+                print('wrong password')
+                return render_template("log_in.html",error="Wrong username or password")
+
+    return render_template("log_in.html")
 
 @app.route("/signin",methods=["GET","POST"])
 def signin():
@@ -97,7 +126,7 @@ def loging_out():
     session.clear()
     return redirect("/")
 
-@app.route("/delete/<int:id>",methods=["GET","POST"])
+@app.route("/delete/<int:id>")
 def delete(id):
     if not session.get("is_admin"):
         return redirect("/")
@@ -130,9 +159,6 @@ def edit(id):
 @app.route("/user/<int:id>")
 def user_profile(id):
     user=Profile.query.filter_by(id=id).first()
-    if user == None:
-        print("user not found")
-        return redirect("/")
     if not session.get("user_id")==user.id:
         return redirect("/")
     return render_template("user_profile.html",user=user)
