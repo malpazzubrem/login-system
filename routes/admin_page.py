@@ -42,3 +42,12 @@ def edit(id):
         return redirect("/admin")
 
     return render_template("editing_user.html")
+
+@admin_bp.route("/delete/<int:id>")
+def delete(id):
+    if not session.get("is_admin"):
+        return redirect("/")
+    data = db.session.get(Profile, id)
+    db.session.delete(data)
+    db.session.commit()
+    return redirect("/admin")

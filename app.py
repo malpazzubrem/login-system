@@ -1,7 +1,6 @@
-from flask import Flask, render_template,request,session
+from flask import Flask
 from flask_session import Session
 from getpass import getpass
-from flask import redirect
 import os
 global user
 from models import Profile
@@ -67,22 +66,6 @@ app.register_blueprint(main_bp)
 app.register_blueprint(auth_bp)
 
 app.register_blueprint(admin_bp)
-
-@app.route("/delete/<int:id>")
-def delete(id):
-    if not session.get("is_admin"):
-        return redirect("/")
-    data = db.session.get(Profile, id)
-    db.session.delete(data)
-    db.session.commit()
-    return redirect("/admin")
-
-@app.route("/user/<int:id>")
-def user_profile(id):
-    user=Profile.query.filter_by(id=id).first()
-    if not session.get("user_id")==user.id:
-        return redirect("/")
-    return render_template("user_profile.html",user=user)
 
 if __name__ == "__main__":
     with app.app_context(): 
