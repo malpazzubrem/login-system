@@ -8,6 +8,7 @@ from models import Profile
 from extensions import bcrypt,db
 from routes.main import main_bp
 from routes.auth import auth_bp
+from routes.admin_page import admin_bp
 
 app = Flask(__name__)
 
@@ -65,20 +66,7 @@ app.register_blueprint(main_bp)
 
 app.register_blueprint(auth_bp)
 
-@app.route("/admin",methods=["GET","POST"])
-def admin_panel():
-    if not session.get("is_admin"):
-        return redirect("/")
-    profiles = Profile.query.all()
-    print("admin accesing page")
-
-    return render_template('admin_panel.html', profiles=profiles)
-
-@app.route("/logout")
-def loging_out():
-    print("admin/user loging out")
-    session.clear()
-    return redirect("/")
+app.register_blueprint(admin_bp)
 
 @app.route("/delete/<int:id>")
 def delete(id):
@@ -88,27 +76,6 @@ def delete(id):
     db.session.delete(data)
     db.session.commit()
     return redirect("/admin")
-
-@app.route("/edit/<int:id>",methods=["POST","GET"])
-def edit(id):
-    if not session.get("is_admin"):
-        return redirect("/")
-    data = db.session.get(Profile,id)
-    if request.method=="POST":
-        new_username = request.form["username"]
-        new_password = request.form["password"]
-
-        if not(new_username==""):
-            data.username = new_username
-        if not(new_password==""):
-            hashed = bcrypt.generate_password_hash(new_password).decode('utf-8')
-            data.password = hashed
-        
-        db.session.commit()
-
-        return redirect("/admin")
-
-    return render_template("editing_user.html")
 
 @app.route("/user/<int:id>")
 def user_profile(id):

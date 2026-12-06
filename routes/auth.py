@@ -52,3 +52,9 @@ def signin():
             return redirect(f"/user/{user.id}")
 
     return render_template("sign_in.html")
+
+@auth_bp.route("/logout")
+def loging_out():
+    print("admin/user loging out")
+    session.clear()
+    return redirect("/")
