@@ -1,7 +1,7 @@
-from flask import blueprints,session,redirect,render_template
+from flask import Blueprint,session,redirect,render_template
 from models import Profile
 
-user_bp = blueprints("user_bp",__name__)
+user_bp = Blueprint("user_bp",__name__)
 
 @user_bp.route("/user/<int:id>")
 def user_profile(id):

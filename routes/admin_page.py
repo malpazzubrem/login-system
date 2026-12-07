@@ -44,7 +44,7 @@ def edit(id):
     return render_template("editing_user.html")
 
 @admin_bp.route("/delete/<int:id>")
-def delete(id):
+def remove(id):
     if not session.get("is_admin"):
         return redirect("/")
     data = db.session.get(Profile, id)
