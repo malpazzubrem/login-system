@@ -3,6 +3,7 @@ from flask_session import Session
 import os
 global user
 from extensions import db
+from routes.user_page import user_bp
 from routes.main import main_bp
 from routes.auth import auth_bp
 from routes.admin_page import admin_bp
@@ -24,6 +25,8 @@ db.init_app(app)
 app.register_blueprint(admin_commands)
 
 app.register_blueprint(main_bp)
+
+app.register_blueprint(user_bp)
 
 app.register_blueprint(auth_bp)
 
