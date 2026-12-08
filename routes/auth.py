@@ -43,13 +43,16 @@ def signin():
         password=request.form["password"]
 
         hashed = bcrypt.generate_password_hash(password).decode('utf-8') #hashing passwords
-
-        if username != '' and password != '':
-            p = Profile(username=username, password=hashed) #saving in sql
-            db.session.add(p)
-            db.session.commit()
-            user = Profile.query.filter_by(username=username).first()
-            return redirect(f"/user/{user.id}")
+        try:
+            if username != '' and password != '':
+                p = Profile(username=username, password=hashed) #saving in sql
+                db.session.add(p)
+                db.session.commit()
+                user = Profile.query.filter_by(username=username).first()
+                session["user_id"] = user.id
+                return redirect(f"/user/{user.id}")
+        except:
+            return render_template("sign_in.html",error="User with this username already exists")
 
     return render_template("sign_in.html")
 
